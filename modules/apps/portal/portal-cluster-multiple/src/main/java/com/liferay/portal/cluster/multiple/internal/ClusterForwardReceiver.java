@@ -6,6 +6,7 @@
 package com.liferay.portal.cluster.multiple.internal;
 
 import com.liferay.petra.executor.PortalExecutorManager;
+import com.liferay.portal.cluster.multiple.configuration.ClusterExecutorConfiguration;
 import com.liferay.portal.kernel.cluster.Address;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -20,9 +21,10 @@ public class ClusterForwardReceiver extends BaseClusterReceiver {
 
 	public ClusterForwardReceiver(
 		ClusterLinkImpl clusterLinkImpl, String channelName,
+		ClusterExecutorConfiguration clusterExecutorConfiguration,
 		PortalExecutorManager portalExecutorManager) {
 
-		super(channelName, portalExecutorManager);
+		super(channelName, clusterExecutorConfiguration, portalExecutorManager);
 
 		_clusterLinkImpl = clusterLinkImpl;
 	}

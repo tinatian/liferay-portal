@@ -383,7 +383,8 @@ public class ClusterExecutorImpl implements ClusterExecutor {
 		}
 
 		ClusterRequestReceiver clusterReceiver = new ClusterRequestReceiver(
-			this, channelName, _portalExecutorManager);
+			this, channelName, clusterExecutorConfiguration,
+			_portalExecutorManager);
 
 		_clusterChannel = _clusterChannelFactory.createClusterChannel(
 			_portalExecutorManager, channelLogicName, channelPropertiesLocation,

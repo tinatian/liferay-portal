@@ -144,9 +144,11 @@ public class ClusterLinkImpl implements ClusterLink {
 
 	@Modified
 	protected void modified(Map<String, Object> properties) {
+		_clusterExecutorConfiguration = ConfigurableUtil.createConfigurable(
+			ClusterExecutorConfiguration.class, properties);
+
 		_clusterChannelFactory = new JGroupsClusterChannelFactory(
-			ConfigurableUtil.createConfigurable(
-				ClusterExecutorConfiguration.class, properties));
+			_clusterExecutorConfiguration);
 	}
 
 	protected void sendLocalMessage(Message message) {
@@ -224,7 +226,8 @@ public class ClusterLinkImpl implements ClusterLink {
 
 			String channelLogicName = channelLogicNames.get(key);
 			ClusterReceiver clusterReceiver = new ClusterForwardReceiver(
-				this, channelName, _portalExecutorManager);
+				this, channelName, _clusterExecutorConfiguration,
+				_portalExecutorManager);
 
 			ClusterChannel clusterChannel =
 				_clusterChannelFactory.createClusterChannel(
@@ -244,6 +247,7 @@ public class ClusterLinkImpl implements ClusterLink {
 	private int _channelCount;
 	private volatile ClusterChannelFactory _clusterChannelFactory;
 	private List<ClusterChannel> _clusterChannels;
+	private volatile ClusterExecutorConfiguration _clusterExecutorConfiguration;
 	private List<ClusterReceiver> _clusterReceivers;
 	private boolean _enabled;
 	private List<Address> _localAddresses;

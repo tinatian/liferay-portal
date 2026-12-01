@@ -30,4 +30,24 @@ public interface ClusterExecutorConfiguration {
 	)
 	public String[] excludedPropertyKeys();
 
+	@Meta.AD(
+		deflt = "2147483647", name = "receive-thread-pool-max-queue-size",
+		required = false
+	)
+	public int receiveThreadPoolMaxQueueSize();
+
+	@Meta.AD(
+		deflt = "10", name = "receive-thread-pool-max-size", required = false
+	)
+	public int receiveThreadPoolMaxSize();
+
+	@Meta.AD(
+		deflt = "2147483647", name = "send-thread-pool-max-queue-size",
+		required = false
+	)
+	public int sendThreadPoolMaxQueueSize();
+
+	@Meta.AD(deflt = "10", name = "send-thread-pool-max-size", required = false)
+	public int sendThreadPoolMaxSize();
+
 }

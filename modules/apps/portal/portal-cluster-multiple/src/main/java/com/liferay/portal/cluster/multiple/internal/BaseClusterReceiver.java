@@ -8,6 +8,7 @@ package com.liferay.portal.cluster.multiple.internal;
 import com.liferay.petra.executor.PortalExecutorManager;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.cluster.multiple.configuration.ClusterExecutorConfiguration;
 import com.liferay.portal.kernel.cluster.Address;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -24,14 +25,18 @@ import java.util.concurrent.RejectedExecutionException;
 public abstract class BaseClusterReceiver implements ClusterReceiver {
 
 	public BaseClusterReceiver(
-		String channelName, PortalExecutorManager portalExecutorManager) {
+		String channelName,
+		ClusterExecutorConfiguration clusterExecutorConfiguration,
+		PortalExecutorManager portalExecutorManager) {
 
 		_executorService =
 			ClusterThreadPoolUtil.createNoticeableExecutorService(
 				StringBundler.concat(
 					ClusterReceiver.class.getName(), StringPool.POUND,
 					channelName),
-				10, Integer.MAX_VALUE, portalExecutorManager);
+				clusterExecutorConfiguration.receiveThreadPoolMaxSize(),
+				clusterExecutorConfiguration.receiveThreadPoolMaxQueueSize(),
+				portalExecutorManager);
 
 		boolean hasDoViewAccepted = false;
 

@@ -51,7 +51,7 @@ public class JGroupsClusterChannel extends BaseClusterChannel {
 		ClusterExecutorConfiguration clusterExecutorConfiguration,
 		Map<ClassLoader, ClassLoader> classLoaders) {
 
-		super(clusterName, portalExecutorManager);
+		super(clusterName, clusterExecutorConfiguration, portalExecutorManager);
 
 		if (protocolStackConfigurator == null) {
 			throw new NullPointerException("ProtocolStackConfigurator is null");
