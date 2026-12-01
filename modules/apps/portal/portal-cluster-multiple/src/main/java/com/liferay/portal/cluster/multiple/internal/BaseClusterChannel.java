@@ -25,9 +25,12 @@ public abstract class BaseClusterChannel implements ClusterChannel {
 	public BaseClusterChannel(
 		String clusterName, PortalExecutorManager portalExecutorManager) {
 
-		_executorService = portalExecutorManager.getPortalExecutor(
-			StringBundler.concat(
-				ClusterChannel.class.getName(), StringPool.POUND, clusterName));
+		_executorService =
+			ClusterThreadPoolUtil.createNoticeableExecutorService(
+				StringBundler.concat(
+					ClusterChannel.class.getName(), StringPool.POUND,
+					clusterName),
+				10, Integer.MAX_VALUE, portalExecutorManager);
 	}
 
 	@Override

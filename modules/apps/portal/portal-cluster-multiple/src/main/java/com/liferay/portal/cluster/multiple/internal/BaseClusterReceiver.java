@@ -26,10 +26,12 @@ public abstract class BaseClusterReceiver implements ClusterReceiver {
 	public BaseClusterReceiver(
 		String channelName, PortalExecutorManager portalExecutorManager) {
 
-		_executorService = portalExecutorManager.getPortalExecutor(
-			StringBundler.concat(
-				ClusterReceiver.class.getName(), StringPool.POUND,
-				channelName));
+		_executorService =
+			ClusterThreadPoolUtil.createNoticeableExecutorService(
+				StringBundler.concat(
+					ClusterReceiver.class.getName(), StringPool.POUND,
+					channelName),
+				10, Integer.MAX_VALUE, portalExecutorManager);
 
 		boolean hasDoViewAccepted = false;
 
