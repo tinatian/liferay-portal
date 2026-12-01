@@ -16,6 +16,8 @@ public interface ClusterReceiver {
 
 	public void addressesUpdated(List<Address> addresses);
 
+	public void close();
+
 	public void coordinatorAddressUpdated(Address coordinatorAddress);
 
 	public List<Address> getAddresses();

@@ -230,6 +230,11 @@ public class ClusterExecutorImpl implements ClusterExecutor {
 	protected void deactivate() {
 		if (_clusterChannel != null) {
 			_clusterChannel.close();
+
+			ClusterReceiver clusterReceiver =
+				_clusterChannel.getClusterReceiver();
+
+			clusterReceiver.close();
 		}
 
 		_clusterChannel = null;
@@ -392,7 +397,7 @@ public class ClusterExecutorImpl implements ClusterExecutor {
 			ClusterExecutorImpl.class.getName());
 
 		ClusterRequestReceiver clusterReceiver = new ClusterRequestReceiver(
-			this);
+			this, channelName, _portalExecutorManager);
 
 		_clusterChannel = _clusterChannelFactory.createClusterChannel(
 			_executorService, channelLogicName, channelPropertiesLocation,

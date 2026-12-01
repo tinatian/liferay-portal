@@ -5,6 +5,7 @@
 
 package com.liferay.portal.cluster.multiple.internal;
 
+import com.liferay.petra.executor.PortalExecutorManager;
 import com.liferay.petra.lang.CentralizedThreadLocal;
 import com.liferay.portal.kernel.cache.thread.local.Lifecycle;
 import com.liferay.portal.kernel.cache.thread.local.ThreadLocalCacheManager;
@@ -27,8 +28,11 @@ import java.util.List;
  */
 public class ClusterRequestReceiver extends BaseClusterReceiver {
 
-	public ClusterRequestReceiver(ClusterExecutorImpl clusterExecutorImpl) {
-		super(clusterExecutorImpl.getExecutorService());
+	public ClusterRequestReceiver(
+		ClusterExecutorImpl clusterExecutorImpl, String channelName,
+		PortalExecutorManager portalExecutorManager) {
+
+		super(channelName, portalExecutorManager);
 
 		_clusterExecutorImpl = clusterExecutorImpl;
 	}

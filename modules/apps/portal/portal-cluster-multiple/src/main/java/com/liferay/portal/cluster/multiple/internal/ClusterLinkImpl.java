@@ -94,6 +94,12 @@ public class ClusterLinkImpl implements ClusterLink {
 			}
 		}
 
+		if (_clusterReceivers != null) {
+			for (ClusterReceiver clusterReceiver : _clusterReceivers) {
+				clusterReceiver.close();
+			}
+		}
+
 		_localAddresses = null;
 		_clusterChannels = null;
 		_clusterReceivers = null;
@@ -231,7 +237,8 @@ public class ClusterLinkImpl implements ClusterLink {
 			}
 
 			String channelLogicName = channelLogicNames.get(key);
-			ClusterReceiver clusterReceiver = new ClusterForwardReceiver(this);
+			ClusterReceiver clusterReceiver = new ClusterForwardReceiver(
+				this, channelName, _portalExecutorManager);
 
 			ClusterChannel clusterChannel =
 				_clusterChannelFactory.createClusterChannel(
