@@ -182,50 +182,7 @@ public class JGroupsClusterChannel extends BaseClusterChannel {
 
 	@Override
 	protected void doSendMessage(Serializable message, Address address) {
-		if (_jChannel.isClosed()) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(
-					"Cluster channel " + _clusterName + " is alreay closed");
-			}
-
-			return;
-		}
-
-		org.jgroups.Address jgroupsAddress = null;
-
-		if (address != null) {
-			jgroupsAddress = (org.jgroups.Address)address.getRealAddress();
-		}
-
-		Serializer serializer = new Serializer();
-
-		serializer.writeObject(message);
-
-		ByteBuffer byteBuffer = serializer.toByteBuffer();
-
-		try {
-			_jChannel.send(
-				jgroupsAddress, byteBuffer.array(), byteBuffer.position(),
-				byteBuffer.remaining());
-
-			if (_log.isDebugEnabled()) {
-				if (address == null) {
-					_log.debug("Send multicast message " + message);
-				}
-				else {
-					_log.debug("Send unicast message " + message);
-				}
-			}
-		}
-		catch (Exception exception) {
-			if (address == null) {
-				throw new SystemException(
-					"Unable to send multicast message", exception);
-			}
-
-			throw new SystemException(
-				"Unable to send unicast message", exception);
-		}
+		_sendMessage(message, address);
 	}
 
 	private String _getJChannelProperties(String[] excludedPropertyKeys)
@@ -270,6 +227,53 @@ public class JGroupsClusterChannel extends BaseClusterChannel {
 		}
 
 		return sb.toString();
+	}
+
+	private void _sendMessage(Serializable message, Address address) {
+		if (_jChannel.isClosed()) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					"Cluster channel " + _clusterName + " is alreay closed");
+			}
+
+			return;
+		}
+
+		org.jgroups.Address jgroupsAddress = null;
+
+		if (address != null) {
+			jgroupsAddress = (org.jgroups.Address)address.getRealAddress();
+		}
+
+		Serializer serializer = new Serializer();
+
+		serializer.writeObject(message);
+
+		ByteBuffer byteBuffer = serializer.toByteBuffer();
+
+		try {
+			_jChannel.send(
+				jgroupsAddress, byteBuffer.array(), byteBuffer.position(),
+				byteBuffer.remaining());
+
+			if (_log.isDebugEnabled()) {
+				if (address == null) {
+					_log.debug("Send multicast message " + message);
+				}
+				else {
+					_log.debug("Send unicast message " + message);
+				}
+			}
+		}
+		catch (Exception exception) {
+			if (address == null) {
+				throw new SystemException(
+					"Unable to send multicast message", exception);
+			}
+
+			throw new SystemException(
+				"Unable to send unicast message", exception);
+		}
 	}
 
 	private static final String _JMX_DOMAIN = "JGroups";
