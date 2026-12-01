@@ -5,6 +5,7 @@
 
 package com.liferay.portal.cluster.multiple.internal.jgroups;
 
+import com.liferay.petra.executor.PortalExecutorManager;
 import com.liferay.petra.io.Serializer;
 import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
@@ -30,7 +31,6 @@ import java.nio.ByteBuffer;
 
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ExecutorService;
 
 import org.jgroups.JChannel;
 import org.jgroups.conf.ProtocolStackConfigurator;
@@ -45,13 +45,13 @@ import org.jgroups.stack.ProtocolStack;
 public class JGroupsClusterChannel extends BaseClusterChannel {
 
 	public JGroupsClusterChannel(
-		ExecutorService executorService, String channelLogicName,
+		PortalExecutorManager portalExecutorManager, String channelLogicName,
 		ProtocolStackConfigurator protocolStackConfigurator, String clusterName,
 		ClusterReceiver clusterReceiver, InetAddress bindInetAddress,
 		ClusterExecutorConfiguration clusterExecutorConfiguration,
 		Map<ClassLoader, ClassLoader> classLoaders) {
 
-		super(executorService);
+		super(clusterName, portalExecutorManager);
 
 		if (protocolStackConfigurator == null) {
 			throw new NullPointerException("ProtocolStackConfigurator is null");
@@ -145,6 +145,8 @@ public class JGroupsClusterChannel extends BaseClusterChannel {
 		_jChannel.setReceiver(null);
 
 		_jChannel.close();
+
+		super.close();
 	}
 
 	@Override

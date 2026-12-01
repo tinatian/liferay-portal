@@ -5,10 +5,10 @@
 
 package com.liferay.portal.cluster.multiple.internal;
 
+import com.liferay.petra.executor.PortalExecutorManager;
+
 import java.net.InetAddress;
 import java.net.NetworkInterface;
-
-import java.util.concurrent.ExecutorService;
 
 /**
  * @author Tina Tian
@@ -16,7 +16,7 @@ import java.util.concurrent.ExecutorService;
 public interface ClusterChannelFactory {
 
 	public ClusterChannel createClusterChannel(
-		ExecutorService executorService, String channleLogicName,
+		PortalExecutorManager portalExecutorManager, String channleLogicName,
 		String channelPropertiesLocation, String clusterName,
 		ClusterReceiver clusterReceiver);
 

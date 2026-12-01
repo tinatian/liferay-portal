@@ -5,7 +5,9 @@
 
 package com.liferay.portal.cluster.multiple.internal;
 
+import com.liferay.petra.executor.PortalExecutorManager;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.cluster.Address;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -20,12 +22,17 @@ import java.util.concurrent.RejectedExecutionException;
  */
 public abstract class BaseClusterChannel implements ClusterChannel {
 
-	public BaseClusterChannel(ExecutorService executorService) {
-		if (executorService == null) {
-			throw new NullPointerException("Executor service is null");
-		}
+	public BaseClusterChannel(
+		String clusterName, PortalExecutorManager portalExecutorManager) {
 
-		_executorService = executorService;
+		_executorService = portalExecutorManager.getPortalExecutor(
+			StringBundler.concat(
+				ClusterChannel.class.getName(), StringPool.POUND, clusterName));
+	}
+
+	@Override
+	public void close() {
+		_executorService.shutdownNow();
 	}
 
 	@Override

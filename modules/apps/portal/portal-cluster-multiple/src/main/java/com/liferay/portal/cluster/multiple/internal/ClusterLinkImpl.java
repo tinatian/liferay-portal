@@ -28,7 +28,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
-import java.util.concurrent.ExecutorService;
 
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -103,12 +102,6 @@ public class ClusterLinkImpl implements ClusterLink {
 		_localAddresses = null;
 		_clusterChannels = null;
 		_clusterReceivers = null;
-
-		if (_executorService != null) {
-			_executorService.shutdownNow();
-		}
-
-		_executorService = null;
 	}
 
 	protected ClusterChannel getChannel(Priority priority) {
@@ -125,10 +118,6 @@ public class ClusterLinkImpl implements ClusterLink {
 		return _clusterChannels.get(channelIndex);
 	}
 
-	protected ExecutorService getExecutorService() {
-		return _executorService;
-	}
-
 	protected List<Address> getLocalAddresses() {
 		return _localAddresses;
 	}
@@ -137,9 +126,6 @@ public class ClusterLinkImpl implements ClusterLink {
 		Map<String, String> channelLogicNames,
 		Map<String, String> channelPropertiesLocations,
 		Map<String, String> channelNames) {
-
-		_executorService = _portalExecutorManager.getPortalExecutor(
-			ClusterLinkImpl.class.getName());
 
 		try {
 			_initChannels(
@@ -242,7 +228,7 @@ public class ClusterLinkImpl implements ClusterLink {
 
 			ClusterChannel clusterChannel =
 				_clusterChannelFactory.createClusterChannel(
-					_executorService, channelLogicName,
+					_portalExecutorManager, channelLogicName,
 					channelPropertiesLocation, channelName, clusterReceiver);
 
 			_clusterChannels.add(clusterChannel);
@@ -260,7 +246,6 @@ public class ClusterLinkImpl implements ClusterLink {
 	private List<ClusterChannel> _clusterChannels;
 	private List<ClusterReceiver> _clusterReceivers;
 	private boolean _enabled;
-	private ExecutorService _executorService;
 	private List<Address> _localAddresses;
 
 	@Reference

@@ -55,7 +55,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ExecutorService;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceRegistration;
@@ -239,12 +238,6 @@ public class ClusterExecutorImpl implements ClusterExecutor {
 
 		_clusterChannel = null;
 
-		if (_executorService != null) {
-			_executorService.shutdownNow();
-		}
-
-		_executorService = null;
-
 		_serviceTrackerList.close();
 
 		_clusterNodeStatuses.clear();
@@ -314,10 +307,6 @@ public class ClusterExecutorImpl implements ClusterExecutor {
 		String addressString = address.toString();
 
 		return PortalUUIDUtil.generate(addressString.getBytes());
-	}
-
-	protected ExecutorService getExecutorService() {
-		return _executorService;
 	}
 
 	protected void handleReceivedClusterNodeResponse(
@@ -393,14 +382,11 @@ public class ClusterExecutorImpl implements ClusterExecutor {
 				"Set \"" + PropsKeys.CLUSTER_LINK_CHANNEL_NAME_CONTROL + "\"");
 		}
 
-		_executorService = _portalExecutorManager.getPortalExecutor(
-			ClusterExecutorImpl.class.getName());
-
 		ClusterRequestReceiver clusterReceiver = new ClusterRequestReceiver(
 			this, channelName, _portalExecutorManager);
 
 		_clusterChannel = _clusterChannelFactory.createClusterChannel(
-			_executorService, channelLogicName, channelPropertiesLocation,
+			_portalExecutorManager, channelLogicName, channelPropertiesLocation,
 			channelName, clusterReceiver);
 
 		_localAddress = _clusterChannel.getLocalAddress();
@@ -558,7 +544,6 @@ public class ClusterExecutorImpl implements ClusterExecutor {
 	private final Map<Address, ClusterNodeStatus> _clusterNodeStatuses =
 		new ConcurrentHashMap<>();
 	private boolean _enabled;
-	private ExecutorService _executorService;
 	private final Map<String, FutureClusterResponses> _futureClusterResponses =
 		new ConcurrentReferenceValueHashMap<>(
 			FinalizeManager.WEAK_REFERENCE_FACTORY);

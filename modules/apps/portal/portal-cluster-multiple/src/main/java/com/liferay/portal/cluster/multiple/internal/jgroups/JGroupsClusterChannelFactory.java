@@ -5,6 +5,7 @@
 
 package com.liferay.portal.cluster.multiple.internal.jgroups;
 
+import com.liferay.petra.executor.PortalExecutorManager;
 import com.liferay.petra.io.StreamUtil;
 import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
 import com.liferay.petra.string.CharPool;
@@ -36,7 +37,6 @@ import java.net.NetworkInterface;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
-import java.util.concurrent.ExecutorService;
 
 import javax.crypto.spec.SecretKeySpec;
 
@@ -67,13 +67,13 @@ public class JGroupsClusterChannelFactory implements ClusterChannelFactory {
 
 	@Override
 	public ClusterChannel createClusterChannel(
-		ExecutorService executorService, String channleLogicName,
+		PortalExecutorManager portalExecutorManager, String channleLogicName,
 		String channelPropertiesLocation, String clusterName,
 		ClusterReceiver clusterReceiver) {
 
 		try {
 			return new JGroupsClusterChannel(
-				executorService, channleLogicName,
+				portalExecutorManager, channleLogicName,
 				_parseChannelProperties(channelPropertiesLocation, clusterName),
 				clusterName, clusterReceiver, _bindInetAddress,
 				_clusterExecutorConfiguration, _classLoaders);
