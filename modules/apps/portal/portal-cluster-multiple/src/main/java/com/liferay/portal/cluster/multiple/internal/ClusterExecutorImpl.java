@@ -112,7 +112,7 @@ public class ClusterExecutorImpl implements ClusterExecutor {
 		Collection<Address> targetAddresses = addresses.values();
 
 		if (targetAddresses.remove(_localAddress)) {
-			ClusterNodeResponse clusterNodeResponse = executeClusterRequest(
+			ClusterNodeResponse clusterNodeResponse = _executeClusterRequest(
 				clusterRequest);
 
 			if (!clusterRequest.isFireAndForget()) {
@@ -215,7 +215,7 @@ public class ClusterExecutorImpl implements ClusterExecutor {
 		_serviceTrackerList = ServiceTrackerListFactory.open(
 			bundleContext, ClusterEventListener.class);
 
-		initialize(
+		_initialize(
 			PropsUtil.get(PropsKeys.CLUSTER_LINK_CHANNEL_LOGIC_NAME_CONTROL),
 			PropsUtil.get(PropsKeys.CLUSTER_LINK_CHANNEL_PROPERTIES_CONTROL),
 			PropsUtil.get(PropsKeys.CLUSTER_LINK_CHANNEL_NAME_CONTROL));
@@ -246,50 +246,6 @@ public class ClusterExecutorImpl implements ClusterExecutor {
 
 		if (_serviceRegistration != null) {
 			_serviceRegistration.unregister();
-		}
-	}
-
-	protected ClusterNodeResponse executeClusterRequest(
-		ClusterRequest clusterRequest) {
-
-		Serializable payload = clusterRequest.getPayload();
-
-		if (!(payload instanceof MethodHandler)) {
-			return ClusterNodeResponse.createExceptionClusterNodeResponse(
-				_localClusterNodeStatus.getClusterNode(),
-				clusterRequest.getUuid(),
-				new ClusterException(
-					"Payload is not of type " + MethodHandler.class.getName()));
-		}
-
-		MethodHandler methodHandler = (MethodHandler)payload;
-
-		ClusterInvokeThreadLocal.setEnabled(false);
-
-		try {
-			Object result = methodHandler.invoke();
-
-			if ((result instanceof Serializable) || (result == null)) {
-				return ClusterNodeResponse.createResultClusterNodeResponse(
-					_localClusterNodeStatus.getClusterNode(),
-					clusterRequest.getUuid(), (Serializable)result);
-			}
-
-			return ClusterNodeResponse.createExceptionClusterNodeResponse(
-				_localClusterNodeStatus.getClusterNode(),
-				clusterRequest.getUuid(),
-				new ClusterException(
-					StringBundler.concat(
-						methodHandler, " returned value ", result,
-						" that is not serializable")));
-		}
-		catch (Exception exception) {
-			return ClusterNodeResponse.createExceptionClusterNodeResponse(
-				_localClusterNodeStatus.getClusterNode(),
-				clusterRequest.getUuid(), exception);
-		}
-		finally {
-			ClusterInvokeThreadLocal.setEnabled(true);
 		}
 	}
 
@@ -364,49 +320,7 @@ public class ClusterExecutorImpl implements ClusterExecutor {
 				clusterRequest.getUuid(), _localClusterNodeStatus);
 		}
 
-		return executeClusterRequest(clusterRequest);
-	}
-
-	protected void initialize(
-		String channelLogicName, String channelPropertiesLocation,
-		String channelName) {
-
-		if (Validator.isNull(channelPropertiesLocation)) {
-			throw new IllegalStateException(
-				"Set \"" + PropsKeys.CLUSTER_LINK_CHANNEL_PROPERTIES_CONTROL +
-					"\"");
-		}
-
-		if (Validator.isNull(channelName)) {
-			throw new IllegalStateException(
-				"Set \"" + PropsKeys.CLUSTER_LINK_CHANNEL_NAME_CONTROL + "\"");
-		}
-
-		ClusterRequestReceiver clusterReceiver = new ClusterRequestReceiver(
-			this, channelName, clusterExecutorConfiguration,
-			_portalExecutorManager);
-
-		_clusterChannel = _clusterChannelFactory.createClusterChannel(
-			_portalExecutorManager, channelLogicName, channelPropertiesLocation,
-			channelName, clusterReceiver);
-
-		_localAddress = _clusterChannel.getLocalAddress();
-
-		_localClusterNodeId = getClusterNodeId(_localAddress);
-
-		ClusterNode localClusterNode = new ClusterNode(
-			_localClusterNodeId, _clusterChannel.getBindInetAddress());
-
-		_localClusterNodeStatus = new ClusterNodeStatus(
-			localClusterNode, _localAddress);
-
-		_memberJoined(_localClusterNodeStatus);
-
-		sendNotifyRequest();
-
-		clusterReceiver.openLatch();
-
-		_configurePortalInstanceCommunications();
+		return _executeClusterRequest(clusterRequest);
 	}
 
 	protected void memberRemoved(List<Address> departAddresses) {
@@ -434,11 +348,11 @@ public class ClusterExecutorImpl implements ClusterExecutor {
 
 	@Modified
 	protected void modified(Map<String, Object> properies) {
-		clusterExecutorConfiguration = ConfigurableUtil.createConfigurable(
+		_clusterExecutorConfiguration = ConfigurableUtil.createConfigurable(
 			ClusterExecutorConfiguration.class, properies);
 
 		_clusterChannelFactory = new JGroupsClusterChannelFactory(
-			clusterExecutorConfiguration);
+			_clusterExecutorConfiguration);
 	}
 
 	protected void sendNotifyRequest() {
@@ -447,9 +361,6 @@ public class ClusterExecutorImpl implements ClusterExecutor {
 
 		_clusterChannel.sendMulticastMessage(clusterRequest);
 	}
-
-	protected volatile ClusterExecutorConfiguration
-		clusterExecutorConfiguration;
 
 	private void _configurePortalInstanceCommunications() {
 		if ((_localClusterNodeStatus == null) ||
@@ -465,6 +376,50 @@ public class ClusterExecutorImpl implements ClusterExecutor {
 			PropsUtil.get(PropsKeys.PORTAL_INSTANCE_PROTOCOL));
 		localClusterNode.setPortalInetSocketAddress(
 			_getConfiguredPortalInetSocketAddress());
+	}
+
+	private ClusterNodeResponse _executeClusterRequest(
+		ClusterRequest clusterRequest) {
+
+		Serializable payload = clusterRequest.getPayload();
+
+		if (!(payload instanceof MethodHandler)) {
+			return ClusterNodeResponse.createExceptionClusterNodeResponse(
+				_localClusterNodeStatus.getClusterNode(),
+				clusterRequest.getUuid(),
+				new ClusterException(
+					"Payload is not of type " + MethodHandler.class.getName()));
+		}
+
+		MethodHandler methodHandler = (MethodHandler)payload;
+
+		ClusterInvokeThreadLocal.setEnabled(false);
+
+		try {
+			Object result = methodHandler.invoke();
+
+			if ((result instanceof Serializable) || (result == null)) {
+				return ClusterNodeResponse.createResultClusterNodeResponse(
+					_localClusterNodeStatus.getClusterNode(),
+					clusterRequest.getUuid(), (Serializable)result);
+			}
+
+			return ClusterNodeResponse.createExceptionClusterNodeResponse(
+				_localClusterNodeStatus.getClusterNode(),
+				clusterRequest.getUuid(),
+				new ClusterException(
+					StringBundler.concat(
+						methodHandler, " returned value ", result,
+						" that is not serializable")));
+		}
+		catch (Exception exception) {
+			return ClusterNodeResponse.createExceptionClusterNodeResponse(
+				_localClusterNodeStatus.getClusterNode(),
+				clusterRequest.getUuid(), exception);
+		}
+		finally {
+			ClusterInvokeThreadLocal.setEnabled(true);
+		}
 	}
 
 	private InetSocketAddress _getConfiguredPortalInetSocketAddress() {
@@ -513,6 +468,48 @@ public class ClusterExecutorImpl implements ClusterExecutor {
 		return new InetSocketAddress(hostInetAddress, port);
 	}
 
+	private void _initialize(
+		String channelLogicName, String channelPropertiesLocation,
+		String channelName) {
+
+		if (Validator.isNull(channelPropertiesLocation)) {
+			throw new IllegalStateException(
+				"Set \"" + PropsKeys.CLUSTER_LINK_CHANNEL_PROPERTIES_CONTROL +
+					"\"");
+		}
+
+		if (Validator.isNull(channelName)) {
+			throw new IllegalStateException(
+				"Set \"" + PropsKeys.CLUSTER_LINK_CHANNEL_NAME_CONTROL + "\"");
+		}
+
+		ClusterRequestReceiver clusterReceiver = new ClusterRequestReceiver(
+			this, channelName, _clusterExecutorConfiguration,
+			_portalExecutorManager);
+
+		_clusterChannel = _clusterChannelFactory.createClusterChannel(
+			_portalExecutorManager, channelLogicName, channelPropertiesLocation,
+			channelName, clusterReceiver);
+
+		_localAddress = _clusterChannel.getLocalAddress();
+
+		_localClusterNodeId = getClusterNodeId(_localAddress);
+
+		ClusterNode localClusterNode = new ClusterNode(
+			_localClusterNodeId, _clusterChannel.getBindInetAddress());
+
+		_localClusterNodeStatus = new ClusterNodeStatus(
+			localClusterNode, _localAddress);
+
+		_memberJoined(_localClusterNodeStatus);
+
+		sendNotifyRequest();
+
+		clusterReceiver.openLatch();
+
+		_configurePortalInstanceCommunications();
+	}
+
 	private boolean _memberJoined(ClusterNodeStatus clusterNodeStatus) {
 		ClusterNodeStatus oldClusterNodeStatus = _clusterNodeStatuses.put(
 			clusterNodeStatus.getAddress(), clusterNodeStatus);
@@ -542,6 +539,7 @@ public class ClusterExecutorImpl implements ClusterExecutor {
 
 	private ClusterChannel _clusterChannel;
 	private volatile ClusterChannelFactory _clusterChannelFactory;
+	private volatile ClusterExecutorConfiguration _clusterExecutorConfiguration;
 	private final Map<Address, ClusterNodeStatus> _clusterNodeStatuses =
 		new ConcurrentHashMap<>();
 	private boolean _enabled;
