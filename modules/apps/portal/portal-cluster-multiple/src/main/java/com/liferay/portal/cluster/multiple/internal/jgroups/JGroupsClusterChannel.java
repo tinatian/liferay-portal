@@ -11,8 +11,9 @@ import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.cluster.multiple.configuration.ClusterExecutorConfiguration;
-import com.liferay.portal.cluster.multiple.internal.BaseClusterChannel;
+import com.liferay.portal.cluster.multiple.internal.ClusterChannel;
 import com.liferay.portal.cluster.multiple.internal.ClusterReceiver;
+import com.liferay.portal.cluster.multiple.internal.ClusterThreadPoolUtil;
 import com.liferay.portal.kernel.cluster.Address;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.log.Log;
@@ -31,6 +32,8 @@ import java.nio.ByteBuffer;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.RejectedExecutionException;
 
 import org.jgroups.JChannel;
 import org.jgroups.conf.ProtocolStackConfigurator;
@@ -42,7 +45,7 @@ import org.jgroups.stack.ProtocolStack;
 /**
  * @author Tina Tian
  */
-public class JGroupsClusterChannel extends BaseClusterChannel {
+public class JGroupsClusterChannel implements ClusterChannel {
 
 	public JGroupsClusterChannel(
 		PortalExecutorManager portalExecutorManager, String channelLogicName,
@@ -51,7 +54,14 @@ public class JGroupsClusterChannel extends BaseClusterChannel {
 		ClusterExecutorConfiguration clusterExecutorConfiguration,
 		Map<ClassLoader, ClassLoader> classLoaders) {
 
-		super(clusterName, clusterExecutorConfiguration, portalExecutorManager);
+		_executorService =
+			ClusterThreadPoolUtil.createNoticeableExecutorService(
+				StringBundler.concat(
+					ClusterChannel.class.getName(), StringPool.POUND,
+					clusterName),
+				clusterExecutorConfiguration.sendThreadPoolMaxSize(),
+				clusterExecutorConfiguration.sendThreadPoolMaxQueueSize(),
+				portalExecutorManager);
 
 		if (protocolStackConfigurator == null) {
 			throw new NullPointerException("ProtocolStackConfigurator is null");
@@ -146,7 +156,7 @@ public class JGroupsClusterChannel extends BaseClusterChannel {
 
 		_jChannel.close();
 
-		super.close();
+		_executorService.shutdownNow();
 	}
 
 	@Override
@@ -181,8 +191,41 @@ public class JGroupsClusterChannel extends BaseClusterChannel {
 	}
 
 	@Override
-	protected void doSendMessage(Serializable message, Address address) {
-		_sendMessage(message, address);
+	public void sendMulticastMessage(Serializable message) {
+		if (message == null) {
+			throw new IllegalArgumentException("Message is null");
+		}
+
+		try {
+			_executorService.execute(() -> _sendMessage(message, null));
+		}
+		catch (RejectedExecutionException rejectedExecutionException) {
+			_log.error(
+				"Unable to send multicast message " + message,
+				rejectedExecutionException);
+		}
+	}
+
+	@Override
+	public void sendUnicastMessage(Serializable message, Address address) {
+		if (message == null) {
+			throw new IllegalArgumentException("Message is null");
+		}
+
+		if (address == null) {
+			throw new IllegalArgumentException("Address is null");
+		}
+
+		try {
+			_executorService.execute(() -> _sendMessage(message, address));
+		}
+		catch (RejectedExecutionException rejectedExecutionException) {
+			_log.error(
+				StringBundler.concat(
+					"Unable to send unitcast message ", message, " to ",
+					address),
+				rejectedExecutionException);
+		}
 	}
 
 	private String _getJChannelProperties(String[] excludedPropertyKeys)
@@ -295,6 +338,7 @@ public class JGroupsClusterChannel extends BaseClusterChannel {
 
 	private final String _clusterName;
 	private final ClusterReceiver _clusterReceiver;
+	private final ExecutorService _executorService;
 	private final JChannel _jChannel;
 	private final Address _localAddress;
 
