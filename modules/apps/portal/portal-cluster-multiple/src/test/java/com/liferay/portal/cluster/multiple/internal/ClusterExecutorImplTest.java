@@ -64,8 +64,8 @@ public class ClusterExecutorImplTest extends BaseClusterTestCase {
 		Assert.assertEquals(
 			clusterChannels.toString(), 1, clusterChannels.size());
 
-		ExecutorService executorService =
-			clusterExecutorImpl.getExecutorService();
+		ExecutorService executorService = ReflectionTestUtil.getFieldValue(
+			clusterChannel.getClusterReceiver(), "_executorService");
 
 		Assert.assertFalse(executorService.isShutdown());
 
@@ -216,9 +216,10 @@ public class ClusterExecutorImplTest extends BaseClusterTestCase {
 
 		// Test 1, payload is not method handler
 
-		ClusterNodeResponse clusterNodeResponse =
-			clusterExecutorImpl.executeClusterRequest(
-				ClusterRequest.createMulticastRequest(StringPool.BLANK));
+		ClusterNodeResponse clusterNodeResponse = ReflectionTestUtil.invoke(
+			clusterExecutorImpl, "_executeClusterRequest",
+			new Class<?>[] {ClusterRequest.class},
+			ClusterRequest.createMulticastRequest(StringPool.BLANK));
 
 		Exception exception1 = clusterNodeResponse.getException();
 
@@ -230,7 +231,9 @@ public class ClusterExecutorImplTest extends BaseClusterTestCase {
 
 		String timestamp = String.valueOf(System.currentTimeMillis());
 
-		clusterNodeResponse = clusterExecutorImpl.executeClusterRequest(
+		clusterNodeResponse = ReflectionTestUtil.invoke(
+			clusterExecutorImpl, "_executeClusterRequest",
+			new Class<?>[] {ClusterRequest.class},
 			ClusterRequest.createMulticastRequest(
 				new MethodHandler(
 					new MethodKey(TestBean.class, "testMethod3", String.class),
@@ -251,7 +254,9 @@ public class ClusterExecutorImplTest extends BaseClusterTestCase {
 
 		timestamp = String.valueOf(System.currentTimeMillis());
 
-		clusterNodeResponse = clusterExecutorImpl.executeClusterRequest(
+		clusterNodeResponse = ReflectionTestUtil.invoke(
+			clusterExecutorImpl, "_executeClusterRequest",
+			new Class<?>[] {ClusterRequest.class},
 			ClusterRequest.createMulticastRequest(
 				new MethodHandler(
 					new MethodKey(TestBean.class, "testMethod1", String.class),
@@ -263,7 +268,9 @@ public class ClusterExecutorImplTest extends BaseClusterTestCase {
 
 		Assert.assertTrue(ClusterInvokeThreadLocal.isEnabled());
 
-		clusterNodeResponse = clusterExecutorImpl.executeClusterRequest(
+		clusterNodeResponse = ReflectionTestUtil.invoke(
+			clusterExecutorImpl, "_executeClusterRequest",
+			new Class<?>[] {ClusterRequest.class},
 			ClusterRequest.createMulticastRequest(
 				new MethodHandler(
 					new MethodKey(TestBean.class, "testMethod5"))));
@@ -325,9 +332,10 @@ public class ClusterExecutorImplTest extends BaseClusterTestCase {
 
 			@Override
 			protected void modified(Map<String, Object> properies) {
-				clusterExecutorConfiguration =
+				ReflectionTestUtil.setFieldValue(
+					this, "_clusterExecutorConfiguration",
 					ConfigurableUtil.createConfigurable(
-						ClusterExecutorConfiguration.class, properies);
+						ClusterExecutorConfiguration.class, properies));
 
 				ReflectionTestUtil.setFieldValue(
 					this, "_clusterChannelFactory",

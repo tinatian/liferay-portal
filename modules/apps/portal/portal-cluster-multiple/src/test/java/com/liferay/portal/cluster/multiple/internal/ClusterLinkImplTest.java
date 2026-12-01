@@ -6,6 +6,8 @@
 package com.liferay.portal.cluster.multiple.internal;
 
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.cluster.multiple.configuration.ClusterExecutorConfiguration;
+import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.cluster.Address;
 import com.liferay.portal.kernel.cluster.Priority;
 import com.liferay.portal.kernel.messaging.Message;
@@ -57,7 +59,8 @@ public class ClusterLinkImplTest extends BaseClusterTestCase {
 		Assert.assertEquals(
 			clusterChannels.toString(), 1, clusterChannels.size());
 
-		ExecutorService executorService = clusterLinkImpl.getExecutorService();
+		ExecutorService executorService = ReflectionTestUtil.getFieldValue(
+			clusterChannel.getClusterReceiver(), "_executorService");
 
 		Assert.assertFalse(clusterChannel.isClosed());
 		Assert.assertFalse(executorService.isShutdown());
@@ -162,9 +165,7 @@ public class ClusterLinkImplTest extends BaseClusterTestCase {
 
 	@Test
 	public void testInitialize() {
-		ClusterLinkImpl clusterLinkImpl = _getClusterLinkImpl(2);
-
-		Assert.assertNotNull(clusterLinkImpl.getExecutorService());
+		_getClusterLinkImpl(2);
 
 		List<TestClusterChannel> clusterChannels =
 			TestClusterChannel.getClusterChannels();
@@ -245,6 +246,10 @@ public class ClusterLinkImplTest extends BaseClusterTestCase {
 
 			@Override
 			protected void modified(Map<String, Object> properties) {
+				ReflectionTestUtil.setFieldValue(
+					this, "_clusterExecutorConfiguration",
+					ConfigurableUtil.createConfigurable(
+						ClusterExecutorConfiguration.class, properties));
 				ReflectionTestUtil.setFieldValue(
 					this, "_clusterChannelFactory",
 					new TestClusterChannelFactory());

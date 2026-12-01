@@ -526,7 +526,8 @@ public class ClusterMasterExecutorImplTest extends BaseClusterTestCase {
 			ServiceTrackerListFactory.open(
 				_bundleContext, ClusterEventListener.class));
 
-		mockClusterExecutor.clusterExecutorConfiguration =
+		ReflectionTestUtil.setFieldValue(
+			mockClusterExecutor, "_clusterExecutorConfiguration",
 			new ClusterExecutorConfiguration() {
 
 				@Override
@@ -542,10 +543,32 @@ public class ClusterMasterExecutorImplTest extends BaseClusterTestCase {
 					};
 				}
 
-			};
+				@Override
+				public int receiveThreadPoolMaxQueueSize() {
+					return Integer.MAX_VALUE;
+				}
+
+				@Override
+				public int receiveThreadPoolMaxSize() {
+					return 10;
+				}
+
+				@Override
+				public int sendThreadPoolMaxQueueSize() {
+					return Integer.MAX_VALUE;
+				}
+
+				@Override
+				public int sendThreadPoolMaxSize() {
+					return 10;
+				}
+
+			});
 
 		if (enabled) {
-			mockClusterExecutor.initialize(
+			ReflectionTestUtil.invoke(
+				mockClusterExecutor, "_initialize",
+				new Class<?>[] {String.class, String.class, String.class},
 				"test-channel-logic-name-mock", "test-channel-properties-mock",
 				"test-channel-name-mock");
 		}
