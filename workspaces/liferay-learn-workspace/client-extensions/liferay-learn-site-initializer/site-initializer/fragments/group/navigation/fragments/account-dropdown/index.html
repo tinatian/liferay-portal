@@ -3,7 +3,7 @@
 
 	<label class="account-dropdown-toggle" for="${fragmentEntryLinkNamespace}">
 		[#if themeDisplay.isSignedIn()]
-			<img class="account-dropdown-avatar" src="${user.fetchPortraitURL(themeDisplay)}" />
+			<img class="account-dropdown-avatar" src="${user.getPortraitURL(themeDisplay)}" />
 		[#else]
 			<svg class="account-dropdown-icon" fill="none" height="16" viewBox="0 0 16 16" width="16" xmlns="http://www.w3.org/2000/svg">
 				<path d="M11 3.94067C11 5.59753 9.65685 6.94067 8 6.94067C6.34315 6.94067 5 5.59753 5 3.94067C5 2.28382 6.34315 0.940674 8 0.940674C9.65685 0.940674 11 2.28382 11 3.94067Z" fill="currentColor" />
