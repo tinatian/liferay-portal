@@ -9,8 +9,7 @@
 	<#if commerceOrderItems?has_content>
 		<#assign
 			commerceOrderItem = commerceOrderItems?first
-			cpInstance = commerceOrderItem.fetchCPInstance()
-			cpDefinition = cpInstance.getCPDefinition()
+			cpDefinition = commerceOrderItem.getCPDefinition()
 		/>
 
 		<#if serviceLocator??>

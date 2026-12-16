@@ -720,6 +720,11 @@ public class DDMServiceUpgradeStepRegistrator
 
 		registry.register(
 			"7.1.2", "7.1.3", new DDMTemplateScriptUpgradeProcess());
+
+		registry.register(
+			"7.1.3", "7.1.4",
+			new com.liferay.dynamic.data.mapping.internal.upgrade.v7_1_4.
+				DDMTemplateScriptUpgradeProcess());
 	}
 
 	@Activate
