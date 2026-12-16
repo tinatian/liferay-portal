@@ -66,10 +66,6 @@ public class TemplateRestrictedUtil {
 	private static Set<String> _getExposedMethodNames(Class<?> clazz) {
 		Set<String> exposedMethodNames = new HashSet<>();
 
-		for (Method method : Object.class.getMethods()) {
-			exposedMethodNames.add(method.getName());
-		}
-
 		if (clazz.isInterface()) {
 			_collectExposedMethodNames(exposedMethodNames, clazz);
 		}
