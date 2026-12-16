@@ -21,19 +21,19 @@ public class DDMTemplateScriptUpgradeProcess
 				"CommerceOrderContentPortlet");
 
 		upgradeScripts(
-			classNameId, _SUB_NEW, _SUB_OLD, "templateId", "DDMTemplate",
+			classNameId, _SCRIPT_NEW, _SCRIPT_OLD, "templateId", "DDMTemplate",
 			" and templateKey = 'MY-SUBSCRIPTION'");
 		upgradeScripts(
-			classNameId, _SUB_NEW, _SUB_OLD, "templateVersionId",
+			classNameId, _SCRIPT_NEW, _SCRIPT_OLD, "templateVersionId",
 			"DDMTemplateVersion",
 			" and templateId in (select templateId from DDMTemplate where " +
 				"templateKey = 'MY-SUBSCRIPTION')");
 	}
 
-	private static final String _SUB_NEW =
+	private static final String _SCRIPT_NEW =
 		"cpDefinition = commerceOrderItem.getCPDefinition()";
 
-	private static final String _SUB_OLD =
+	private static final String _SCRIPT_OLD =
 		"cpInstance = commerceOrderItem.fetchCPInstance()\n\t\t\t" +
 			"cpDefinition = cpInstance.getCPDefinition()";
 
