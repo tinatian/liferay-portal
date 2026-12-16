@@ -27,11 +27,11 @@ public class DDMTemplateScriptUpgradeProcess extends UpgradeProcess {
 		long ddmStructureClassNameId = PortalUtil.getClassNameId(
 			DDMStructure.class);
 
-		_upgradeScripts(
+		upgradeScripts(
 			ddmStructureClassNameId, "${stringUtil.randomId()}",
 			"${random.nextInt()}", "templateId", "DDMTemplate",
 			StringPool.BLANK);
-		_upgradeScripts(
+		upgradeScripts(
 			ddmStructureClassNameId, "${stringUtil.randomId()}",
 			"${random.nextInt()}", "templateVersionId", "DDMTemplateVersion",
 			StringPool.BLANK);
@@ -39,11 +39,11 @@ public class DDMTemplateScriptUpgradeProcess extends UpgradeProcess {
 		long languageEntryClassNameId = PortalUtil.getClassNameId(
 			LanguageEntry.class);
 
-		_upgradeScripts(
+		upgradeScripts(
 			languageEntryClassNameId, "languageUtil.getLanguageId(",
 			"localeUtil.toLanguageId(", "templateId", "DDMTemplate",
 			" and templateKey = 'LANGUAGE-SELECT-BOX-FTL'");
-		_upgradeScripts(
+		upgradeScripts(
 			languageEntryClassNameId, "languageUtil.getLanguageId(",
 			"localeUtil.toLanguageId(", "templateVersionId",
 			"DDMTemplateVersion",
@@ -51,7 +51,7 @@ public class DDMTemplateScriptUpgradeProcess extends UpgradeProcess {
 				"templateKey = 'LANGUAGE-SELECT-BOX-FTL')");
 	}
 
-	private void _upgradeScripts(
+	protected void upgradeScripts(
 			long classNameId, String newSub, String oldSub,
 			String primaryKeyName, String tableName, String whereClause)
 		throws Exception {
