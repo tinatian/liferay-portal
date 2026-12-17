@@ -25,6 +25,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.template.StringTemplateResource;
 import com.liferay.portal.kernel.template.Template;
 import com.liferay.portal.kernel.template.TemplateConstants;
+import com.liferay.portal.kernel.template.TemplateContextContributor;
 import com.liferay.portal.kernel.template.TemplateException;
 import com.liferay.portal.kernel.template.TemplateManagerUtil;
 import com.liferay.portal.kernel.util.Constants;
@@ -192,6 +193,10 @@ public class FreeMarkerFragmentEntryProcessor
 			fragmentEntryProcessorContext.getHttpServletResponse());
 
 		template.prepare(fragmentEntryProcessorContext.getHttpServletRequest());
+
+		template.put(
+			TemplateContextContributor.class.getName(),
+			TemplateContextContributor.TYPE_FRAGMENT);
 
 		if (fragmentEntryProcessorContext.isDisableRESTClient()) {
 			template.put("restClient", new DummyRESTClient());
