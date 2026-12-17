@@ -26,10 +26,7 @@ import org.osgi.service.component.annotations.Reference;
  * @author Shuyang Zhou
  */
 @Component(
-	property = {
-		"template.context.keys=resourceLocator",
-		"type=" + TemplateContextContributor.TYPE_GLOBAL
-	},
+	property = "template.context.keys=resourceLocator",
 	service = TemplateContextContributor.class
 )
 public class ResourceLocatorTemplateContextContributor
