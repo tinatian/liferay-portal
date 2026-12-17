@@ -950,6 +950,9 @@ public class TemplateContextHelper {
 			(BiConsumer<String, HttpServletRequest>)PortalUtil::setPageTitle);
 	}
 
+	private static final String _TEMPLATE_CONTEXT_CONTRIBUTOR_TYPE_KEY =
+		TemplateContextContributor.class.getName();
+
 	private static final String _TEMPLATE_CONTEXT_KEYS =
 		"template.context.keys";
 
@@ -1204,6 +1207,7 @@ public class TemplateContextHelper {
 		@Override
 		public Object get(Object key) {
 			if (_restrictedVariables.contains(key) ||
+				_TEMPLATE_CONTEXT_CONTRIBUTOR_TYPE_KEY.equals(key) ||
 				_UNDECLARED_KEYS.equals(key)) {
 
 				return null;
@@ -1215,14 +1219,15 @@ public class TemplateContextHelper {
 				return value;
 			}
 
-			_prepareTemplateContextContributors(
-				_getServiceTrackerMapKey(
-					TemplateContextContributor.TYPE_GLOBAL, (String)key));
+			for (String type : _getTemplateContributorTypes()) {
+				_prepareTemplateContextContributors(
+					_getServiceTrackerMapKey(type, (String)key));
 
-			value = _values.get(key);
+				value = _values.get(key);
 
-			if (value != null) {
-				return value;
+				if (value != null) {
+					return value;
+				}
 			}
 
 			Function<HttpServletRequest, Object> function =
@@ -1266,17 +1271,20 @@ public class TemplateContextHelper {
 			Set<String> keys = new HashSet<>(_lazyContextFunctions.keySet());
 
 			if (_serviceTrackerMap != null) {
-				String prefix = _getServiceTrackerMapKey(
-					TemplateContextContributor.TYPE_GLOBAL, StringPool.BLANK);
+				for (String type : _getTemplateContributorTypes()) {
+					String prefix = _getServiceTrackerMapKey(
+						type, StringPool.BLANK);
 
-				for (String serviceTrackerMapKey :
-						_serviceTrackerMap.keySet()) {
+					for (String serviceTrackerMapKey :
+							_serviceTrackerMap.keySet()) {
 
-					if (!serviceTrackerMapKey.startsWith(prefix)) {
-						continue;
+						if (!serviceTrackerMapKey.startsWith(prefix)) {
+							continue;
+						}
+
+						keys.add(
+							serviceTrackerMapKey.substring(prefix.length()));
 					}
-
-					keys.add(serviceTrackerMapKey.substring(prefix.length()));
 				}
 			}
 
@@ -1291,6 +1299,17 @@ public class TemplateContextHelper {
 			}
 
 			return entries;
+		}
+
+		private String[] _getTemplateContributorTypes() {
+			String type = (String)_contextObjects.get(
+				_TEMPLATE_CONTEXT_CONTRIBUTOR_TYPE_KEY);
+
+			if (type == null) {
+				return new String[] {TemplateContextContributor.TYPE_GLOBAL};
+			}
+
+			return new String[] {type, TemplateContextContributor.TYPE_GLOBAL};
 		}
 
 		private void _prepareTemplateContextContributors(
