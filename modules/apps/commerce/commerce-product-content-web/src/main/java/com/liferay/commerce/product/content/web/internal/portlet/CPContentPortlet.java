@@ -10,6 +10,8 @@ import com.liferay.commerce.product.content.constants.CPContentWebKeys;
 import com.liferay.commerce.product.content.helper.CPContentHelper;
 import com.liferay.commerce.product.content.helper.CPContentSkuOptionsHelper;
 import com.liferay.commerce.product.content.web.internal.display.context.CPContentConfigurationDisplayContext;
+import com.liferay.commerce.product.type.grouped.constants.GroupedCPTypeWebKeys;
+import com.liferay.commerce.product.type.grouped.util.GroupedCPTypeHelper;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
@@ -88,6 +90,8 @@ public class CPContentPortlet extends MVCPortlet {
 		renderRequest.setAttribute(
 			CPContentWebKeys.CP_CONTENT_SKU_OPTIONS_HELPER,
 			_cpContentSkuOptionsHelper);
+		renderRequest.setAttribute(
+			GroupedCPTypeWebKeys.GROUPED_CP_TYPE_HELPER, _groupedCPTypeHelper);
 
 		super.render(renderRequest, renderResponse);
 	}
@@ -106,6 +110,9 @@ public class CPContentPortlet extends MVCPortlet {
 
 	@Reference
 	private GroupLocalService _groupLocalService;
+
+	@Reference
+	private GroupedCPTypeHelper _groupedCPTypeHelper;
 
 	@Reference
 	private Portal _portal;
