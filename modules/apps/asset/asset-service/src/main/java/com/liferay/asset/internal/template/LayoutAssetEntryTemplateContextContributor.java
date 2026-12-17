@@ -20,7 +20,7 @@ import org.osgi.service.component.annotations.Component;
 @Component(
 	property = {
 		"template.context.keys=layoutAssetEntry",
-		"type=" + TemplateContextContributor.TYPE_GLOBAL
+		"type=" + TemplateContextContributor.TYPE_FRAGMENT
 	},
 	service = TemplateContextContributor.class
 )
