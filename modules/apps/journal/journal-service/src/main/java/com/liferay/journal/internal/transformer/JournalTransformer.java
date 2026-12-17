@@ -51,6 +51,7 @@ import com.liferay.portal.kernel.servlet.PipingServletResponse;
 import com.liferay.portal.kernel.template.StringTemplateResource;
 import com.liferay.portal.kernel.template.Template;
 import com.liferay.portal.kernel.template.TemplateConstants;
+import com.liferay.portal.kernel.template.TemplateContextContributor;
 import com.liferay.portal.kernel.template.TemplateHandler;
 import com.liferay.portal.kernel.template.TemplateHandlerRegistryUtil;
 import com.liferay.portal.kernel.template.TemplateManagerUtil;
@@ -1004,6 +1005,10 @@ public class JournalTransformer {
 
 			template.prepare(httpServletRequest);
 		}
+
+		template.put(
+			TemplateContextContributor.class.getName(),
+			TemplateContextContributor.TYPE_WEB_CONTENT);
 
 		UnsyncStringWriter unsyncStringWriter = new UnsyncStringWriter();
 
