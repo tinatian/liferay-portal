@@ -25,6 +25,8 @@ CPDataSourceResult cpDataSourceResult = cpCompareContentDisplayContext.getCPData
 			contextObjects='<%=
 				HashMapBuilder.<String, Object>put(
 					"cpCompareContentDisplayContext", cpCompareContentDisplayContext
+				).put(
+					"cpContentHelper", request.getAttribute(CPContentWebKeys.CP_CONTENT_HELPER)
 				).build()
 			%>'
 			displayStyle="<%= cpCompareContentDisplayContext.getDisplayStyle() %>"
