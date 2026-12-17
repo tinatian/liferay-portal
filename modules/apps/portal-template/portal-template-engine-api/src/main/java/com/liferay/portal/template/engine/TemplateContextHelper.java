@@ -222,7 +222,9 @@ public class TemplateContextHelper {
 	public void init(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openMultiValueMap(
 			bundleContext, TemplateContextContributor.class,
-			"(type=" + TemplateContextContributor.TYPE_GLOBAL + ")",
+			StringBundler.concat(
+				"(&(type=*)(!(type=", TemplateContextContributor.TYPE_THEME,
+				")))"),
 			(serviceReference, emitter) -> _typeServiceReferenceMapper.map(
 				serviceReference,
 				type -> {
