@@ -56,7 +56,9 @@ public class TemplateContextContributorTest {
 		Collection<ServiceReference<TemplateContextContributor>>
 			serviceReferences = bundleContext.getServiceReferences(
 				TemplateContextContributor.class,
-				"(type=" + TemplateContextContributor.TYPE_GLOBAL + ")");
+				StringBundler.concat(
+					"(&(type=*)(!(type=", TemplateContextContributor.TYPE_THEME,
+					")))"));
 
 		Assert.assertFalse(serviceReferences.isEmpty());
 
