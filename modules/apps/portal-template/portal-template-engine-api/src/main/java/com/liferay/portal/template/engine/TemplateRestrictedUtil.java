@@ -49,21 +49,35 @@ public class TemplateRestrictedUtil {
 		return false;
 	}
 
+	private static void _collectExposedMethodNames(
+		Set<String> exposedMethodNames, Class<?> clazz) {
+
+		for (Method method : clazz.getMethods()) {
+			String methodName = method.getName();
+
+			if (!methodName.startsWith("get") && !methodName.startsWith("is")) {
+				continue;
+			}
+
+			exposedMethodNames.add(methodName);
+		}
+	}
+
 	private static Set<String> _getExposedMethodNames(Class<?> clazz) {
 		Set<String> exposedMethodNames = new HashSet<>();
 
-		for (Method method : Object.class.getMethods()) {
-			exposedMethodNames.add(method.getName());
+		if (clazz.isInterface()) {
+			_collectExposedMethodNames(exposedMethodNames, clazz);
 		}
-
-		while (clazz != null) {
-			for (Class<?> interfaceClass : clazz.getInterfaces()) {
-				for (Method method : interfaceClass.getMethods()) {
-					exposedMethodNames.add(method.getName());
+		else {
+			while (clazz != null) {
+				for (Class<?> interfaceClass : clazz.getInterfaces()) {
+					_collectExposedMethodNames(
+						exposedMethodNames, interfaceClass);
 				}
-			}
 
-			clazz = clazz.getSuperclass();
+				clazz = clazz.getSuperclass();
+			}
 		}
 
 		return exposedMethodNames;
@@ -83,9 +97,7 @@ public class TemplateRestrictedUtil {
 
 				Set<String> exposedMethodNames = null;
 
-				if (BaseModel.class.isAssignableFrom(clazz) &&
-					!clazz.isInterface()) {
-
+				if (BaseModel.class.isAssignableFrom(clazz)) {
 					exposedMethodNames = _getExposedMethodNames(clazz);
 				}
 

@@ -273,12 +273,20 @@ public class RestrictedLiferayObjectWrapperTest
 		_testGetWithRestricted("modelAttributes", liferayFreeMarkerStringModel);
 		_testGetWithRestricted(
 			"originalCompanyId", liferayFreeMarkerStringModel);
+		_testGetWithRestricted(
+			"setPrimaryKeyObj", liferayFreeMarkerStringModel);
 		_testGetWithRestricted("toCacheModel", liferayFreeMarkerStringModel);
+		_testGetWithRestricted("toString", liferayFreeMarkerStringModel);
 
 		templateNumberModel =
 			(TemplateNumberModel)liferayFreeMarkerStringModel.get("companyId");
 
 		Assert.assertEquals(companyId, templateNumberModel.getAsNumber());
+
+		Assert.assertEquals(
+			"Denied access to the toString method in class " +
+				TestBaseModel.class,
+			liferayFreeMarkerStringModel.getAsString());
 	}
 
 	@Test

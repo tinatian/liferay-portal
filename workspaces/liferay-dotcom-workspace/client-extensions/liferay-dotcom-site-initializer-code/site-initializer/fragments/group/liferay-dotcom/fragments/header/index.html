@@ -45,7 +45,6 @@
 										ddmTemplateGroupId=(scopeGroupId)
 										ddmTemplateKey="NAVIGATION_LANGUAGE_MENU"
 										displayCurrentLocale=true
-										languageIds=localeUtil.toLanguageIds(languageUtil.getAvailableLocales(themeDisplay.getSiteGroupId()))
 										useNamespace=false
 									/]
 								</div>
@@ -79,7 +78,7 @@
 						<div class="account-info align-items-center d-flex ${themeDisplay.isSignedIn()?then('py-1 pl-2', '')}">
 							[#if themeDisplay.isSignedIn()]
 								<div class="user-avatar">
-									<img class="h-100 mx-100" src="${user.fetchPortraitURL(themeDisplay)}" />
+									<img class="h-100 mx-100" src="${user.getPortraitURL(themeDisplay)}" />
 								</div>
 							[#else]
 								<div class="py-2 signed-out-account">
@@ -168,7 +167,7 @@
 					<div class="account mobile position-relative">
 						<div class="account-info align-items-center d-flex px-2">
 							<div class="user-avatar">
-								<img class="h-100 mx-100" src="${user.fetchPortraitURL(themeDisplay)}" />
+								<img class="h-100 mx-100" src="${user.getPortraitURL(themeDisplay)}" />
 							</div>
 
 							<span class="pl-1">[@clay["icon"] symbol="caret-bottom-l"/]</span>
@@ -223,7 +222,7 @@
 				<div class="account position-relative primary">
 					<div class="account-info align-items-center d-flex px-2 py-3">
 						<div class="user-avatar">
-							<img class="h-100 mx-100" src="${user.fetchPortraitURL(themeDisplay)}" />
+							<img class="h-100 mx-100" src="${user.getPortraitURL(themeDisplay)}" />
 						</div>
 
 						<span class="pl-1">[@clay["icon"] symbol="caret-bottom-l"/]</span>
