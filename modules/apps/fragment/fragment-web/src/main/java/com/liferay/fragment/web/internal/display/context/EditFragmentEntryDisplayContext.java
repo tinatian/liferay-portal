@@ -441,7 +441,6 @@ public class EditFragmentEntryDisplayContext {
 		List<String> freeMarkerVariables = new ArrayList<>(template.keySet());
 
 		freeMarkerVariables.remove(TemplateContextContributor.class.getName());
-
 		freeMarkerVariables.add("configuration");
 		freeMarkerVariables.add("fragmentElementId");
 		freeMarkerVariables.add("fragmentEntryLinkNamespace");
