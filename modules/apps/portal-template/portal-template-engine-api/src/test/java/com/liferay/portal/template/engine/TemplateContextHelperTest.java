@@ -159,6 +159,13 @@ public class TemplateContextHelperTest {
 				bundleContext, undeclaredTemplateContextContributor,
 				TemplateContextContributor.TYPE_GLOBAL));
 
+		serviceRegistrations.add(
+			_registerTemplateContextContributor(
+				bundleContext,
+				(contextObjects, httpServletRequest) -> contextObjects.put(
+					"themeKey", "themeValue"),
+				TemplateContextContributor.TYPE_THEME, "themeKey"));
+
 		_templateContextHelper.init(bundleContext);
 
 		try {
@@ -212,6 +219,9 @@ public class TemplateContextHelperTest {
 
 			Assert.assertNull(lazyContext.get(StringPool.STAR));
 			Assert.assertNull(_counts.get("undeclared"));
+
+			Assert.assertNull(lazyContext.get("themeKey"));
+			Assert.assertFalse(keys.contains("themeKey"));
 
 			lazyContext = _templateContextHelper.createLazyContext(
 				contextObjects, mockHttpServletRequest, true);
