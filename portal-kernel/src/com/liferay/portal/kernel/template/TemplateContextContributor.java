@@ -14,9 +14,13 @@ import java.util.Map;
  */
 public interface TemplateContextContributor {
 
+	public static final String TYPE_FRAGMENT = "FRAGMENT";
+
 	public static final String TYPE_GLOBAL = "GLOBAL";
 
 	public static final String TYPE_THEME = "THEME";
+
+	public static final String TYPE_WEB_CONTENT = "WEB_CONTENT";
 
 	public void prepare(
 		Map<String, Object> contextObjects,

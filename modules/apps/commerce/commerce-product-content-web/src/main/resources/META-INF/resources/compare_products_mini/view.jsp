@@ -29,6 +29,8 @@ CPCompareContentMiniDisplayContext cpCompareContentMiniDisplayContext = (CPCompa
 				contextObjects='<%=
 					HashMapBuilder.<String, Object>put(
 						"cpCompareContentMiniDisplayContext", cpCompareContentMiniDisplayContext
+					).put(
+						"cpContentHelper", request.getAttribute(CPContentWebKeys.CP_CONTENT_HELPER)
 					).build()
 				%>'
 				displayStyle="<%= cpCompareContentMiniDisplayContext.getDisplayStyle() %>"

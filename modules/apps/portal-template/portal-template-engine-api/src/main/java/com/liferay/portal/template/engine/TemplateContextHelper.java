@@ -222,18 +222,26 @@ public class TemplateContextHelper {
 	public void init(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openMultiValueMap(
 			bundleContext, TemplateContextContributor.class,
-			"(type=" + TemplateContextContributor.TYPE_GLOBAL + ")",
-			(serviceReference, emitter) -> {
-				if (serviceReference.getProperty(_TEMPLATE_CONTEXT_KEYS) ==
-						null) {
+			StringBundler.concat(
+				"(&(type=*)(!(type=", TemplateContextContributor.TYPE_THEME,
+				")))"),
+			(serviceReference, emitter) -> _typeServiceReferenceMapper.map(
+				serviceReference,
+				type -> {
+					if (serviceReference.getProperty(_TEMPLATE_CONTEXT_KEYS) ==
+							null) {
 
-					emitter.emit(_UNDECLARED_KEYS);
+						emitter.emit(
+							_getServiceTrackerMapKey(type, _UNDECLARED_KEYS));
 
-					return;
-				}
+						return;
+					}
 
-				_serviceReferenceMapper.map(serviceReference, emitter);
-			});
+					_serviceReferenceMapper.map(
+						serviceReference,
+						key -> emitter.emit(
+							_getServiceTrackerMapKey(type, key)));
+				}));
 	}
 
 	public void prepare(
@@ -269,7 +277,9 @@ public class TemplateContextHelper {
 		getTemplateContextContributors() {
 
 		List<TemplateContextContributor> templateContextContributors =
-			_serviceTrackerMap.getService(_UNDECLARED_KEYS);
+			_serviceTrackerMap.getService(
+				_getServiceTrackerMapKey(
+					TemplateContextContributor.TYPE_GLOBAL, _UNDECLARED_KEYS));
 
 		if (templateContextContributors == null) {
 			return Collections.emptyList();
@@ -798,6 +808,10 @@ public class TemplateContextHelper {
 		return null;
 	}
 
+	private static String _getServiceTrackerMapKey(String type, String key) {
+		return type + StringPool.POUND + key;
+	}
+
 	private static Object _getUser(ThemeDisplay themeDisplay) {
 		User user = themeDisplay.getUser();
 
@@ -936,6 +950,9 @@ public class TemplateContextHelper {
 			(BiConsumer<String, HttpServletRequest>)PortalUtil::setPageTitle);
 	}
 
+	private static final String _TEMPLATE_CONTEXT_CONTRIBUTOR_TYPE_KEY =
+		TemplateContextContributor.class.getName();
+
 	private static final String _TEMPLATE_CONTEXT_KEYS =
 		"template.context.keys";
 
@@ -947,6 +964,9 @@ public class TemplateContextHelper {
 	private static final ServiceReferenceMapper
 		<String, TemplateContextContributor> _serviceReferenceMapper =
 			new PropertyServiceReferenceMapper<>(_TEMPLATE_CONTEXT_KEYS);
+	private static final ServiceReferenceMapper
+		<String, TemplateContextContributor> _typeServiceReferenceMapper =
+			new PropertyServiceReferenceMapper<>("type");
 
 	private Map<String, Object>[] _helperUtilitiesMapArray;
 	private final DCLSingleton
@@ -1187,6 +1207,7 @@ public class TemplateContextHelper {
 		@Override
 		public Object get(Object key) {
 			if (_restrictedVariables.contains(key) ||
+				_TEMPLATE_CONTEXT_CONTRIBUTOR_TYPE_KEY.equals(key) ||
 				_UNDECLARED_KEYS.equals(key)) {
 
 				return null;
@@ -1198,12 +1219,15 @@ public class TemplateContextHelper {
 				return value;
 			}
 
-			_prepareTemplateContextContributors((String)key);
+			for (String type : _getTemplateContributorTypes()) {
+				_prepareTemplateContextContributors(
+					_getServiceTrackerMapKey(type, (String)key));
 
-			value = _values.get(key);
+				value = _values.get(key);
 
-			if (value != null) {
-				return value;
+				if (value != null) {
+					return value;
+				}
 			}
 
 			Function<HttpServletRequest, Object> function =
@@ -1247,7 +1271,21 @@ public class TemplateContextHelper {
 			Set<String> keys = new HashSet<>(_lazyContextFunctions.keySet());
 
 			if (_serviceTrackerMap != null) {
-				keys.addAll(_serviceTrackerMap.keySet());
+				for (String type : _getTemplateContributorTypes()) {
+					String prefix = _getServiceTrackerMapKey(
+						type, StringPool.BLANK);
+
+					for (String serviceTrackerMapKey :
+							_serviceTrackerMap.keySet()) {
+
+						if (!serviceTrackerMapKey.startsWith(prefix)) {
+							continue;
+						}
+
+						keys.add(
+							serviceTrackerMapKey.substring(prefix.length()));
+					}
+				}
 			}
 
 			for (String key : keys) {
@@ -1263,13 +1301,26 @@ public class TemplateContextHelper {
 			return entries;
 		}
 
-		private void _prepareTemplateContextContributors(String key) {
+		private String[] _getTemplateContributorTypes() {
+			String type = (String)_contextObjects.get(
+				_TEMPLATE_CONTEXT_CONTRIBUTOR_TYPE_KEY);
+
+			if (type == null) {
+				return new String[] {TemplateContextContributor.TYPE_GLOBAL};
+			}
+
+			return new String[] {type, TemplateContextContributor.TYPE_GLOBAL};
+		}
+
+		private void _prepareTemplateContextContributors(
+			String serviceTrackerMapKey) {
+
 			if (_serviceTrackerMap == null) {
 				return;
 			}
 
 			List<TemplateContextContributor> templateContextContributors =
-				_serviceTrackerMap.getService(key);
+				_serviceTrackerMap.getService(serviceTrackerMapKey);
 
 			if (templateContextContributors == null) {
 				return;

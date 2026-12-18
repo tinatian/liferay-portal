@@ -9,6 +9,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.template.TemplateContextContributor;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.SetUtil;
@@ -140,30 +141,42 @@ public class TemplateContextHelperTest {
 				contextObjects.put("restrictedKey", "contributorValue");
 			};
 
-		ServiceRegistration<TemplateContextContributor>
-			declaredServiceRegistration = bundleContext.registerService(
-				TemplateContextContributor.class,
-				declaredTemplateContextContributor,
-				HashMapDictionaryBuilder.<String, Object>put(
-					"template.context.keys",
-					new String[] {
-						"contributorKey1", "contributorKey2", "restrictedKey"
-					}
-				).put(
-					"type", TemplateContextContributor.TYPE_GLOBAL
-				).build());
+		List<ServiceRegistration<TemplateContextContributor>>
+			serviceRegistrations = new ArrayList<>();
+
+		serviceRegistrations.add(
+			_registerTemplateContextContributor(
+				bundleContext, declaredTemplateContextContributor,
+				TemplateContextContributor.TYPE_GLOBAL, "contributorKey1",
+				"contributorKey2", "restrictedKey"));
 
 		TemplateContextContributor undeclaredTemplateContextContributor =
 			(contextObjects, httpServletRequest) -> _counts.merge(
 				"undeclared", 1, Integer::sum);
 
-		ServiceRegistration<TemplateContextContributor>
-			undeclaredServiceRegistration = bundleContext.registerService(
-				TemplateContextContributor.class,
-				undeclaredTemplateContextContributor,
-				HashMapDictionaryBuilder.<String, Object>put(
-					"type", TemplateContextContributor.TYPE_GLOBAL
-				).build());
+		serviceRegistrations.add(
+			_registerTemplateContextContributor(
+				bundleContext, undeclaredTemplateContextContributor,
+				TemplateContextContributor.TYPE_GLOBAL));
+
+		serviceRegistrations.add(
+			_registerTemplateContextContributor(
+				bundleContext,
+				(contextObjects, httpServletRequest) -> contextObjects.put(
+					"fragmentKey", "fragmentValue"),
+				TemplateContextContributor.TYPE_FRAGMENT, "fragmentKey"));
+		serviceRegistrations.add(
+			_registerTemplateContextContributor(
+				bundleContext,
+				(contextObjects, httpServletRequest) -> contextObjects.put(
+					"themeKey", "themeValue"),
+				TemplateContextContributor.TYPE_THEME, "themeKey"));
+		serviceRegistrations.add(
+			_registerTemplateContextContributor(
+				bundleContext,
+				(contextObjects, httpServletRequest) -> contextObjects.put(
+					"webContentKey", "webContentValue"),
+				TemplateContextContributor.TYPE_WEB_CONTENT, "webContentKey"));
 
 		_templateContextHelper.init(bundleContext);
 
@@ -219,6 +232,11 @@ public class TemplateContextHelperTest {
 			Assert.assertNull(lazyContext.get(StringPool.STAR));
 			Assert.assertNull(_counts.get("undeclared"));
 
+			Assert.assertNull(lazyContext.get("fragmentKey"));
+			Assert.assertNull(lazyContext.get("themeKey"));
+			Assert.assertFalse(keys.contains("themeKey"));
+			Assert.assertNull(lazyContext.get("webContentKey"));
+
 			lazyContext = _templateContextHelper.createLazyContext(
 				contextObjects, mockHttpServletRequest, true);
 
@@ -226,13 +244,64 @@ public class TemplateContextHelperTest {
 			Assert.assertNull(lazyContext.get("restrictedKey"));
 
 			Assert.assertEquals(Integer.valueOf(2), _counts.get("declared"));
+
+			lazyContext = _templateContextHelper.createLazyContext(
+				HashMapBuilder.<String, Object>put(
+					TemplateContextContributor.class.getName(),
+					TemplateContextContributor.TYPE_FRAGMENT
+				).build(),
+				mockHttpServletRequest, false);
+
+			Assert.assertEquals("value", lazyContext.get("contributorKey2"));
+			Assert.assertEquals(
+				"fragmentValue", lazyContext.get("fragmentKey"));
+			Assert.assertNull(lazyContext.get("themeKey"));
+			Assert.assertNull(lazyContext.get("webContentKey"));
+
+			lazyContext = _templateContextHelper.createLazyContext(
+				HashMapBuilder.<String, Object>put(
+					TemplateContextContributor.class.getName(),
+					TemplateContextContributor.TYPE_WEB_CONTENT
+				).build(),
+				mockHttpServletRequest, false);
+
+			Assert.assertEquals("value", lazyContext.get("contributorKey2"));
+			Assert.assertNull(lazyContext.get("fragmentKey"));
+			Assert.assertNull(lazyContext.get("themeKey"));
+			Assert.assertEquals(
+				"webContentValue", lazyContext.get("webContentKey"));
 		}
 		finally {
 			_templateContextHelper.destory();
 
-			declaredServiceRegistration.unregister();
-			undeclaredServiceRegistration.unregister();
+			for (ServiceRegistration<TemplateContextContributor>
+					serviceRegistration : serviceRegistrations) {
+
+				serviceRegistration.unregister();
+			}
 		}
+	}
+
+	private ServiceRegistration<TemplateContextContributor>
+		_registerTemplateContextContributor(
+			BundleContext bundleContext,
+			TemplateContextContributor templateContextContributor, String type,
+			String... templateContextKeys) {
+
+		return bundleContext.registerService(
+			TemplateContextContributor.class, templateContextContributor,
+			HashMapDictionaryBuilder.<String, Object>put(
+				"template.context.keys",
+				() -> {
+					if (ArrayUtil.isEmpty(templateContextKeys)) {
+						return null;
+					}
+
+					return templateContextKeys;
+				}
+			).put(
+				"type", () -> type
+			).build());
 	}
 
 	private final Map<String, Integer> _counts = new HashMap<>();

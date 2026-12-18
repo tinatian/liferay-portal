@@ -58,6 +58,7 @@ import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.template.StringTemplateResource;
 import com.liferay.portal.kernel.template.Template;
 import com.liferay.portal.kernel.template.TemplateConstants;
+import com.liferay.portal.kernel.template.TemplateContextContributor;
 import com.liferay.portal.kernel.template.TemplateManager;
 import com.liferay.portal.kernel.template.TemplateManagerUtil;
 import com.liferay.portal.kernel.theme.PortletDisplay;
@@ -421,6 +422,10 @@ public class EditFragmentEntryDisplayContext {
 
 		template.prepare(_httpServletRequest);
 
+		template.put(
+			TemplateContextContributor.class.getName(),
+			TemplateContextContributor.TYPE_FRAGMENT);
+
 		Set<String> originalKeys = new HashSet<>(template.keySet());
 
 		template.prepareTaglib(
@@ -435,6 +440,7 @@ public class EditFragmentEntryDisplayContext {
 
 		List<String> freeMarkerVariables = new ArrayList<>(template.keySet());
 
+		freeMarkerVariables.remove(TemplateContextContributor.class.getName());
 		freeMarkerVariables.add("configuration");
 		freeMarkerVariables.add("fragmentElementId");
 		freeMarkerVariables.add("fragmentEntryLinkNamespace");

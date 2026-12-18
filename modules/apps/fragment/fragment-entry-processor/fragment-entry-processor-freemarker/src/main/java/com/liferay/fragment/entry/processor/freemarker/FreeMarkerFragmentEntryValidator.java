@@ -28,6 +28,7 @@ import com.liferay.portal.kernel.servlet.taglib.aui.ScriptData;
 import com.liferay.portal.kernel.template.StringTemplateResource;
 import com.liferay.portal.kernel.template.Template;
 import com.liferay.portal.kernel.template.TemplateConstants;
+import com.liferay.portal.kernel.template.TemplateContextContributor;
 import com.liferay.portal.kernel.template.TemplateException;
 import com.liferay.portal.kernel.template.TemplateManagerUtil;
 import com.liferay.portal.kernel.util.Constants;
@@ -135,6 +136,10 @@ public class FreeMarkerFragmentEntryValidator
 			template.prepareTaglib(httpServletRequest, httpServletResponse);
 
 			template.prepare(httpServletRequest);
+
+			template.put(
+				TemplateContextContributor.class.getName(),
+				TemplateContextContributor.TYPE_FRAGMENT);
 
 			if (ExportImportThreadLocal.isImportInProcess()) {
 				template.put("restClient", new DummyRESTClient());

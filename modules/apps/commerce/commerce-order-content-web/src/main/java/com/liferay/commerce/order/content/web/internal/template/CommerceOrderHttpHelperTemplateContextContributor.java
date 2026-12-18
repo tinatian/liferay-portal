@@ -21,7 +21,8 @@ import org.osgi.service.component.annotations.Reference;
 @Component(
 	property = {
 		"template.context.keys=commerceOrderHttpHelper",
-		"type=" + TemplateContextContributor.TYPE_GLOBAL
+		"type=" + TemplateContextContributor.TYPE_FRAGMENT,
+		"type=" + TemplateContextContributor.TYPE_WEB_CONTENT
 	},
 	service = TemplateContextContributor.class
 )
