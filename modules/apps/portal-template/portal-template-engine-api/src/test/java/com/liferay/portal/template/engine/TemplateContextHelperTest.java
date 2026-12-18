@@ -171,6 +171,12 @@ public class TemplateContextHelperTest {
 				(contextObjects, httpServletRequest) -> contextObjects.put(
 					"themeKey", "themeValue"),
 				TemplateContextContributor.TYPE_THEME, "themeKey"));
+		serviceRegistrations.add(
+			_registerTemplateContextContributor(
+				bundleContext,
+				(contextObjects, httpServletRequest) -> contextObjects.put(
+					"webContentKey", "webContentValue"),
+				TemplateContextContributor.TYPE_WEB_CONTENT, "webContentKey"));
 
 		_templateContextHelper.init(bundleContext);
 
@@ -229,6 +235,7 @@ public class TemplateContextHelperTest {
 			Assert.assertNull(lazyContext.get("fragmentKey"));
 			Assert.assertNull(lazyContext.get("themeKey"));
 			Assert.assertFalse(keys.contains("themeKey"));
+			Assert.assertNull(lazyContext.get("webContentKey"));
 
 			lazyContext = _templateContextHelper.createLazyContext(
 				contextObjects, mockHttpServletRequest, true);
@@ -249,6 +256,20 @@ public class TemplateContextHelperTest {
 			Assert.assertEquals(
 				"fragmentValue", lazyContext.get("fragmentKey"));
 			Assert.assertNull(lazyContext.get("themeKey"));
+			Assert.assertNull(lazyContext.get("webContentKey"));
+
+			lazyContext = _templateContextHelper.createLazyContext(
+				HashMapBuilder.<String, Object>put(
+					TemplateContextContributor.class.getName(),
+					TemplateContextContributor.TYPE_WEB_CONTENT
+				).build(),
+				mockHttpServletRequest, false);
+
+			Assert.assertEquals("value", lazyContext.get("contributorKey2"));
+			Assert.assertNull(lazyContext.get("fragmentKey"));
+			Assert.assertNull(lazyContext.get("themeKey"));
+			Assert.assertEquals(
+				"webContentValue", lazyContext.get("webContentKey"));
 		}
 		finally {
 			_templateContextHelper.destory();
