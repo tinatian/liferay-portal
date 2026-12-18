@@ -163,6 +163,12 @@ public class TemplateContextHelperTest {
 			_registerTemplateContextContributor(
 				bundleContext,
 				(contextObjects, httpServletRequest) -> contextObjects.put(
+					"fragmentKey", "fragmentValue"),
+				TemplateContextContributor.TYPE_FRAGMENT, "fragmentKey"));
+		serviceRegistrations.add(
+			_registerTemplateContextContributor(
+				bundleContext,
+				(contextObjects, httpServletRequest) -> contextObjects.put(
 					"themeKey", "themeValue"),
 				TemplateContextContributor.TYPE_THEME, "themeKey"));
 
@@ -220,6 +226,7 @@ public class TemplateContextHelperTest {
 			Assert.assertNull(lazyContext.get(StringPool.STAR));
 			Assert.assertNull(_counts.get("undeclared"));
 
+			Assert.assertNull(lazyContext.get("fragmentKey"));
 			Assert.assertNull(lazyContext.get("themeKey"));
 			Assert.assertFalse(keys.contains("themeKey"));
 
@@ -230,6 +237,18 @@ public class TemplateContextHelperTest {
 			Assert.assertNull(lazyContext.get("restrictedKey"));
 
 			Assert.assertEquals(Integer.valueOf(2), _counts.get("declared"));
+
+			lazyContext = _templateContextHelper.createLazyContext(
+				HashMapBuilder.<String, Object>put(
+					TemplateContextContributor.class.getName(),
+					TemplateContextContributor.TYPE_FRAGMENT
+				).build(),
+				mockHttpServletRequest, false);
+
+			Assert.assertEquals("value", lazyContext.get("contributorKey2"));
+			Assert.assertEquals(
+				"fragmentValue", lazyContext.get("fragmentKey"));
+			Assert.assertNull(lazyContext.get("themeKey"));
 		}
 		finally {
 			_templateContextHelper.destory();
